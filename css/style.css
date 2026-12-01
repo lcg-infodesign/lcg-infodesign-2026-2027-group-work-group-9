@@ -1,0 +1,19 @@
+/* =====================================================================
+   style.css: la base di tutta la pagina (colori e font).
+   I colori sono i grigi della palette di sistema Apple.
+   ===================================================================== */
+
+:root {
+  --ink: #1c1c1e;     /* testo */
+  --muted: #6c6c70;   /* testo secondario: note, etichette, numeri */
+  --line: #d1d1d6;    /* linee e bordi */
+  --paper: #f2f2f7;   /* sfondo grigio chiaro di cornice e pannello */
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  overflow-x: hidden;
+}

@@ -1,0 +1,79 @@
+/* =====================================================================
+   palline.css: la mappa e la cornice fissa delle 12 categorie
+   (4 sopra, 4 sotto, 2 per lato). La cornice la scrive buildFrame() in sketch.js.
+   ===================================================================== */
+
+/* altezza delle fasce sopra/sotto e larghezza di quelle ai lati: deve restare uguale a FRAME in sketch.js */
+:root { --fb: 50px; --fs: 50px; }
+
+/* il canvas di p5 riempie la sezione Explore; è trasparente dove non c'è terra, quindi il mare è bianco */
+#stage { position: absolute; inset: 0; z-index: 0; }
+#stage canvas { display: block; }
+
+/* ---------- cornice ---------- */
+.band {
+  position: fixed;
+  z-index: 2;
+  display: flex;
+  background: var(--paper);
+}
+.band.top, .band.bottom { left: 0; right: 0; height: var(--fb); padding: 0 var(--fs); }
+.band.top { top: 0; border-bottom: 1px solid var(--line); }
+.band.bottom { bottom: 0; border-top: 1px solid var(--line); }
+.band.left, .band.right { top: var(--fb); bottom: var(--fb); width: var(--fs); flex-direction: column; }
+.band.left { left: 0; border-right: 1px solid var(--line); }
+.band.right { right: 0; border-left: 1px solid var(--line); }
+
+/* una categoria: icona, nome e numero di proteste. Si clicca per colorare la mappa */
+.macro {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.macro:hover { background: #e5e5ea; }
+.band.top .macro + .macro, .band.bottom .macro + .macro { border-left: 1px solid var(--line); }
+.band.left .macro + .macro, .band.right .macro + .macro { border-top: 1px solid var(--line); }
+/* il testo sta un po' più vicino al bordo dello schermo che alla mappa */
+.band.top .macro { padding-bottom: 12px; }
+.band.bottom .macro { padding-top: 12px; }
+/* ai lati il testo corre lungo la fascia: a sinistra dal basso verso l'alto, a destra dall'alto verso il basso */
+.band.left .macro, .band.right .macro { writing-mode: vertical-rl; padding: 12px 0 12px 12px; }
+.band.left .macro { transform: rotate(180deg); }
+.macro .t { display: flex; gap: 8px; align-items: baseline; min-width: 0; min-height: 0; }
+.macro span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }   /* nomi lunghi: finiscono con … */
+
+/* icona della categoria (Material Symbols Outlined, spessore 300) nel colore della categoria; riquadro fisso,
+   così la cella non cambia misura mentre il font si carica */
+.macro .ms {
+  flex: none;
+  width: 20px; height: 20px;
+  overflow: hidden;
+  text-align: center;
+  font-family: 'Material Symbols Outlined';
+  font-size: 18px; line-height: 20px;
+  font-weight: normal; font-style: normal; letter-spacing: normal; text-transform: none;
+  white-space: nowrap;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'wght' 300, 'opsz' 20, 'FILL' 0, 'GRAD' 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* il numero di proteste */
+.macro b {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
