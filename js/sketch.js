@@ -19,7 +19,10 @@ let selCat = null;// categoria scelta
 let hover = null;// nazione sotto il mouse
 
 
-function setup() {
+async function setup() {
+  const table = await loadTable('data/proteste.csv', ',', 'header');
+  readData(table);                  
+
   const canvas = createCanvas(windowWidth, windowHeight);
   canvas.parent('stage');
   canvas.mousePressed(clickMap);      // solo i clic sulla mappa: cornice e pannello stanno sopra il canvas
@@ -36,7 +39,8 @@ function setup() {
   buildFrame();
   layout();
   updatePanel();
-  noLoop();                           // si ridisegna solo quando succede qualcosa (redraw)
+  writeNumbers();                     
+  noLoop();
 }
 
 function windowResized() {

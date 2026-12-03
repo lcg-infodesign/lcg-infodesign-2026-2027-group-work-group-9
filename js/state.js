@@ -1,24 +1,26 @@
 // =====================================================================
 //  state.js: i dati ACLED in una forma comoda da leggere, più tre funzioni
 //  per trovare una categoria o il nome di una nazione.
-//  Va caricato dopo data.js e acled-data.js (vedi index.html).
+//  readData() la chiama setup() in sketch.js, appena è caricato data/proteste.csv.
 // =====================================================================
 
 const State = {
   records: [],                        // una riga per anno × sottocategoria × nazione: { year, mot, sub, cty, value }
 };
 
-// trasforma le righe di acled-data.js ([anno, 'm2.5', 'IT', 120]) in oggetti con nomi chiari.
-// La macro-categoria è la parte dell'id prima del punto: 'm2.5' → 'm2'
-for (const row of ACLED_ROWS) {
-  const sub = row[1];
-  State.records.push({
-    year: row[0],
-    mot: sub.split('.')[0],
-    sub: sub,
-    cty: row[2],
-    value: row[3],
-  });
+// trasforma le righe del CSV (year, subcategory, country, protests → 2023, m2.5, IT, 120)
+// in oggetti con nomi chiari. La macro-categoria è la parte dell'id prima del punto: 'm2.5' → 'm2'
+function readData(table) {
+  for (let i = 0; i < table.getRowCount(); i++) {
+    const sub = table.getString(i, 'subcategory');
+    State.records.push({
+      year: table.getNum(i, 'year'),
+      mot: sub.split('.')[0],
+      sub: sub,
+      cty: table.getString(i, 'country'),
+      value: table.getNum(i, 'protests'),
+    });
+  }
 }
 
 // la macro-categoria con questo id ('m1' … 'm12'), presa da MOTIVI (js/data.js)

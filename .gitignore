@@ -1,3 +1,5 @@
 .DS_Store
 .idea/
-_archivio/
+
+# dati grezzi ACLED
+ACLED_2020-2026_macro_micro_EN.csv
