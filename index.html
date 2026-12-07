@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- icone delle macro: Material Symbols Outlined, spessore 300, solo le icone usate (in ordine alfabetico) -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&icon_names=apartment,eco,female,fingerprint,front_hand,gavel,groups,how_to_vote,luggage,public,school,work&display=block" rel="stylesheet" />
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<!-- font: Rubik Dirt titoli, Cutive Mono sottotitoli, Inter testo -->
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Cutive+Mono&family=Inter:ital,wght@0,300;0,400;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/style.css" />
 <link rel="stylesheet" href="css/palline.css" />
 <link rel="stylesheet" href="css/fasce.css" />
@@ -22,7 +23,7 @@
 <nav class="site-nav" aria-label="Sections">
   <a class="brand" href="#hero">Europe in Protest</a>
   <div class="links">
-    <a href="#about">About</a>
+    <a href="#hero">Home</a>
     <a href="#team">Team</a>
     <a href="#method">Method</a>
     <a href="#explore" class="go">Explore</a>
@@ -34,9 +35,8 @@
   <!-- ===================== HERO ===================== -->
   <section id="hero" class="hero">
     <div class="wrap">
-      <p class="eyebrow"><span data-stat="years">2020–2025</span> · <span data-stat="countries">46</span> countries</p>
-      <h1 class="title">Europe<br />in Protest</h1>
-      <p class="lede">Six years of demonstrations across Europe, sorted by what people took to the streets for.</p>
+      <h1 class="title">EUROPE<br /><small>in</small> PROTEST</h1>
+      <p class="subtitle">The roots of dissent</p>
       <dl class="stats">
         <div><dt>protests</dt><dd data-stat="protests">199,126</dd></div>
         <div><dt>countries</dt><dd data-stat="countries">46</dd></div>
@@ -44,63 +44,56 @@
       </dl>
       <!-- le 12 macro, larghe quanto le loro proteste (le disegna js/site.js) -->
       <div class="share" aria-label="Protests by category"></div>
-      <div class="cta">
-        <a class="btn primary" href="#explore">Explore the map</a>
-        <a class="btn" href="#method">How it was made</a>
-      </div>
     </div>
-    <a class="scroll-hint" href="#about" aria-label="Scroll down">Scroll</a>
+    <a class="scroll-hint" href="#about">Scroll to continue</a>
   </section>
 
   <!-- ===================== ABOUT ===================== -->
   <section id="about" class="block">
-    <div class="wrap cols">
-      <h2 class="kicker">About</h2>
-      <div class="text">
-        <p class="big">Protest is one of the most visible ways people tell their governments what matters to them. This project maps <span data-stat="protests">199,126</span> protests recorded across Europe between 2020 and 2025.</p>
-        <p>Every protest is sorted into one of <span data-stat="categories">12</span> categories, from labour and the economy to war, the environment and civil rights. The map shows where each category weighs most, how countries compare, and what people protest about in each country.</p>
-        <p>Pick a category to colour the continent by it, or select a country to read its numbers.</p>
-      </div>
+    <div class="wrap">
+      <h2 class="kicker">make<br />NOISE.</h2>
+      <p>Through an <em>interactive visual narrative</em>, this project explores the motivations behind collective mobilization in Europe, examining how they evolve over <em>time</em> and how their <em>distribution</em> varies across European countries.</p>
+      <p>By comparing <em>nations</em> and <em>years</em>, the visualization reveals the relative weight of different <em>protest motivations</em>, highlighting shared concerns, contrasting patterns and national specificities.</p>
+      <p>A more detailed exploration allows users to uncover the <em>different reasons</em> behind protests and understand how they shape action within each country.</p>
+      <p>From a broader European overview to a deeper national perspective, the aim is to understand what drives <em>collective mobilization</em>, how its <em>motivations change</em> over time, and ultimately why Europe takes to the streets.</p>
     </div>
   </section>
 
-  <!-- ===================== TEAM (segnaposto: nomi e ruoli da completare) ===================== -->
+  <!-- ===================== TEAM ===================== -->
   <section id="team" class="block alt">
-    <div class="wrap cols">
-      <h2 class="kicker">Team</h2>
-      <div>
-        <ul class="team">
-          <li><span class="avatar" aria-hidden="true"></span><b>Name Surname</b><span>Role</span></li>
-          <li><span class="avatar" aria-hidden="true"></span><b>Name Surname</b><span>Role</span></li>
-          <li><span class="avatar" aria-hidden="true"></span><b>Name Surname</b><span>Role</span></li>
-          <li><span class="avatar" aria-hidden="true"></span><b>Name Surname</b><span>Role</span></li>
-        </ul>
-      </div>
+    <div class="wrap">
+      <h2 class="kicker"><small>the</small> TEAM</h2>
+      <p class="subtitle">The mind behind the project</p>
+      <p>Hi! We are second-year students of <em>Communication Design</em> from section C2 of the <em>Computer Graphics Laboratory</em> course at <em>Politecnico di Milano</em>.</p>
+      <ul class="team">
+        <li><span class="avatar"></span><b>Simone Riboldi</b><span>Role</span></li>
+        <li><span class="avatar"></span><b>Leonardo Bortolotti</b><span>Role</span></li>
+        <li><span class="avatar"></span><b>Giulia Stucchi</b><span>Role</span></li>
+        <li><span class="avatar"></span><b>Mara Garofano</b><span>Role</span></li>
+        <li><span class="avatar"></span><b>Leonardo P. Campan</b><span>Role</span></li>
+        <li><span class="avatar"></span><b>Nicola Preda</b><span>Role</span></li>
+      </ul>
+      <p><em>Six minds</em>, one collective project.</p>
     </div>
   </section>
 
   <!-- ===================== METHOD ===================== -->
   <section id="method" class="block">
-    <div class="wrap cols">
-      <h2 class="kicker">Method</h2>
-      <ol class="steps">
-        <li>
-          <h3>Data</h3>
-          <p>Every event comes from <b>ACLED</b> (Armed Conflict Location &amp; Event Data): protests recorded in <span data-stat="countries">46</span> European countries from 2020 to <span data-stat="until">5 November 2025</span>. <span data-stat="protests">199,126</span> of <span data-stat="total">199,896</span> events are used; the others have no category or took place in territories outside these countries.</p>
-        </li>
-        <li>
-          <h3>Categories</h3>
-          <p>Each protest belongs to one of <span data-stat="categories">12</span> macro categories, each split into subcategories (<span data-stat="subcategories">72</span> in all). The colours of the frame around the map are the 12 categories.</p>
-        </li>
-        <li>
-          <h3>Places</h3>
-          <p>Protests are counted by country. Country borders come from <b>Natural Earth</b> (1:50m scale). Crimea is drawn as part of Ukraine, as in the ACLED data.</p>
-        </li>
-        <li>
-          <h3>Reading the map</h3>
-          <p>Darker greys mean more protests (on a square-root scale, so the largest countries do not flatten the rest). Click a category in the frame to colour the countries by it; click a country to read its numbers. The panel on the left lists the exact numbers, with a bar for each.</p>
-        </li>
-      </ol>
+    <div class="wrap">
+      <h2 class="kicker"><small>the</small> METHOD</h2>
+
+      <h3>Source</h3>
+      <p>This data visualization draws from the dataset <b>ACLED / Armed Conflict Location &amp; Event Data</b>, which records protests reported globally in the news and by local partners.</p>
+      <p>ACLED counts <b>events</b>, not people. Coverage depends on how widely protests are reported not on how many took part of it.</p>
+
+      <h3>Categories</h3>
+      <p>We selected <span data-stat="protests">199,126</span> protests held in <b><span data-stat="countries">46</span> European countries</b> between January <b>2020</b> and 5 November <b>2025</b>.</p>
+      <p>Each protest is sorted by <b>what people took to the streets for</b>. We merged the 18 thematic categories of our codebook into <span data-stat="categories">12</span> macro categories, each split into 6 subcategories, <span data-stat="subcategories">72</span> in total.</p>
+
+      <h3>Places</h3>
+      <p>Protests are counted by country. Country borders come from <b>Natural Earth</b> (1:50m scale). Crimea is drawn as part of Ukraine, as in the ACLED data.</p>
+
+      <a class="btn" href="#explore">Start exploring</a>
     </div>
   </section>
 

@@ -26,7 +26,7 @@ async function setup() {
   const canvas = createCanvas(windowWidth, windowHeight);
   canvas.parent('stage');
   canvas.mousePressed(clickMap);      // solo i clic sulla mappa: cornice e pannello stanno sopra il canvas
-  textFont('Inter Tight');
+  textFont('Inter');
 
   // somma le proteste per nazione e per categoria
   for (const r of State.records) {

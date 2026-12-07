@@ -23,9 +23,9 @@
 .site-nav.scrolled { border-bottom-color: var(--line); }
 .in-explore .site-nav { visibility: hidden; }
 .site-nav a { color: var(--ink); text-decoration: none; }
-.site-nav .brand { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.site-nav .brand { font-family: 'Rubik Dirt', system-ui; font-size: 18px; }
 .site-nav .links { display: flex; gap: 4px; }
-.site-nav .links a { padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.site-nav .links a { padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-transform: uppercase; }
 .site-nav .links a:hover, .site-nav .links a:focus-visible { color: var(--ink); background: var(--paper); }
 .site-nav .links a.go { color: #ffffff; background: var(--ink); }
 .site-nav .links a.go:hover { background: #3a3a3c; }
@@ -34,33 +34,25 @@
 .site .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; overflow: visible; }
 .site .block { padding: 120px 0; }
 .site .block.alt { background: var(--paper); }
-.site .cols { display: grid; grid-template-columns: 200px 1fr; gap: 32px; }
-.site .kicker {
-  margin: 4px 0 0;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.site p { margin: 0 0 16px; max-width: 68ch; font-size: 17px; line-height: 27px; }
-.site p.big { font-size: 26px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; max-width: 34ch; margin-bottom: 28px; }
+.site .kicker { margin: 0 0 32px; font-family: 'Rubik Dirt', system-ui; font-size: 96px; line-height: 0.9; font-weight: 400; }
+.site .kicker small { font-size: 0.7em; }
+.site h3 { margin: 48px 0 12px; font-family: 'Rubik Dirt', system-ui; font-size: 48px; font-weight: 400; }
+.site .subtitle { margin: 0 0 32px; font-family: 'Cutive Mono', monospace; font-size: 22px; letter-spacing: 0.27em; text-transform: uppercase; }
+.site p { margin: 0 0 16px; max-width: 68ch; font-size: 19px; line-height: 29px; font-weight: 300; }
+.site em { font-weight: 700; }
+.site b { font-weight: 700; }
 
 /* hero */
 .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: calc(var(--nav) + 48px) 0 96px; }
 .hero .wrap { width: 100%; }
-.hero .eyebrow { margin: 0 0 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); }
 .site .hero .title {
-  margin: 0;
-  font-size: clamp(56px, 9vw, 128px);
-  line-height: 0.92;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  text-transform: none;
+  margin: 0 0 24px;
+  font-family: 'Rubik Dirt', system-ui;
+  font-size: clamp(64px, 10vw, 160px);
+  line-height: 0.9;
+  font-weight: 400;
 }
-.hero .lede { margin: 28px 0 0; font-size: 22px; line-height: 31px; color: var(--muted); max-width: 30ch; }
+.site .hero .title small { font-size: 0.5em; }
 .site .hero .stats { display: flex; gap: 48px; margin: 40px 0 0; padding: 0; font-family: inherit; font-size: inherit; color: var(--ink); }
 .hero .stats dt { order: 2; font-size: 13px; color: var(--muted); }
 .hero .stats div { display: flex; flex-direction: column; gap: 2px; }
@@ -68,7 +60,6 @@
 /* le 12 macro, larghe quanto le loro proteste */
 .hero .share { display: flex; gap: 2px; height: 10px; margin: 40px 0 0; max-width: 720px; }
 .hero .share i { display: block; height: 100%; border-radius: 2px; }
-.hero .cta { display: flex; gap: 12px; margin-top: 40px; }
 .site .btn {
   display: inline-flex;
   align-items: center;
@@ -95,19 +86,15 @@
 }
 .hero .scroll-hint::after { content: ''; display: block; width: 1px; height: 28px; margin: 8px auto 0; background: var(--line); }
 
-/* team (segnaposto) */
-.site .team { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+/* team */
+.site .team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 32px 0; padding: 0; list-style: none; }
 .site .team li { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
 .site .team .avatar { width: 100%; aspect-ratio: 1; margin-bottom: 12px; border-radius: 12px; background: #e5e5ea; }
 .site .team b { font-weight: 600; }
 .site .team li > span:last-child { color: var(--muted); font-size: 14px; }
 
 /* method */
-.site .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 40px; }
-.site .steps li { counter-increment: step; display: grid; grid-template-columns: 48px 1fr; }
-.site .steps li::before { content: counter(step, decimal-leading-zero); font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 28px; color: var(--muted); }
-.site .steps h3 { grid-column: 2; margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
-.site .steps p { grid-column: 2; margin: 0; }
+.site #method .btn { margin-top: 32px; }
 
 /* ---------- aggancio alla mappa ----------
    scroll-snap: fermandosi vicino a Explore ("proximity"), la pagina si allinea da sola all'inizio della mappa.
@@ -128,7 +115,6 @@ html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
   .site-nav .links a:not(.go) { display: none; }
   .site .wrap { padding: 0 16px; }
   .site .block { padding: 72px 0; }
-  .site .cols { grid-template-columns: 1fr; gap: 16px; }
   .hero .stats { gap: 24px; flex-wrap: wrap; }
   .site .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
