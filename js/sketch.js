@@ -1,283 +1,331 @@
-//  sketch.js: la mappa (p5 + p5.geo).
-//  Le nazioni sono colorate in base alle proteste; la cornice intorno contiene
-//  le 12 categorie e il pannello a sinistra mostra i numeri di ciò che si sceglie.
+// mappa delle proteste
 
-const SIDES = {// dove sta ogni categoria nella cornice
-  top: ['m1', 'm2', 'm3', 'm4'],
-  right: ['m5', 'm6'],
-  bottom: ['m7', 'm8', 'm9', 'm10'],
-  left: ['m11', 'm12'],
-};
-const VIEW = { west: -25, east: 44, north: 67, south: 34.6 };// la parte d'Europa da inquadrare
-const FRAME = 50;// spessore della cornice (px)
+const INQUADRATURA = { west: -25, east: 44, north: 67, south: 34.6 };
 
-let shapes = [];// le nazioni: { iso2, poly (lat/lon), rings (px) }
-let view, area;// proiezione di p5.geo e rettangolo della mappa sullo schermo
-let DATA = {};// nazione → { tot, mac: { categoria → proteste } }
-let selCountry = null;// nazione scelta
-let selCat = null;// categoria scelta
-let hover = null;// nazione sotto il mouse
+const CORNICE = 50;
 
+let forme = [];
+let vista;
+let riquadro;
 
+let dati = {};                // nazione → { tot, mac }
+
+let nazioneScelta = null;
+let categoriaScelta = null;
+let nazioneSotto = null;
+
+let fontTitoli;
+let fontMono;
+let fontTesto;
+
+// carica dati e font, poi crea il canvas
 async function setup() {
-  const table = await loadTable('data/proteste.csv', ',', 'header');
-  readData(table);                  
+  let tabella = await loadTable('data/proteste.csv', ',', 'header');
+  readData(tabella);
+  fontIcone = await loadFont('fonts/material-symbols.ttf');
+  fontTitoli = await loadFont('fonts/RubikDirt-Regular.ttf');
+  fontMono = await loadFont('fonts/CutiveMono-Regular.ttf');
+  fontTesto = await loadFont('fonts/Inter.ttf');
 
-  const canvas = createCanvas(windowWidth, windowHeight);
-  canvas.parent('stage');
-  canvas.mousePressed(clickMap);      // solo i clic sulla mappa: cornice e pannello stanno sopra il canvas
-  textFont('Inter');
+  let canvas = createCanvas(windowWidth, windowHeight);
+  canvas.mousePressed(clic);
 
-  // somma le proteste per nazione e per categoria
-  for (const r of State.records) {
-    if (!DATA[r.cty]) DATA[r.cty] = { tot: 0, mac: {} };     // prima riga di questa nazione
-    if (!DATA[r.cty].mac[r.mot]) DATA[r.cty].mac[r.mot] = 0;  // prima riga di questa categoria
-    DATA[r.cty].tot += r.value;
-    DATA[r.cty].mac[r.mot] += r.value;
-  }
+  sommaProteste();
+  contaNumeri();
 
-  buildFrame();
-  layout();
-  updatePanel();
-  writeNumbers();                     
+  calcolaLayout();
+  aggiornaPannello();
   noLoop();
+  // prima prova: misura le altezze delle sezioni
+  draw();
 }
 
+// finestra ridimensionata: ricalcola tutto
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
-  layout();
+  calcolaLayout();
+  draw();
   redraw();
 }
 
-// la mappa occupa lo spazio a destra del pannello: si calcola la proiezione e si
-// trasformano i confini delle nazioni da lat/lon a pixel una volta sola
-function layout() {
-  const panel = (width - 2 * FRAME) / 4;                // il pannello è un quarto dello spazio dentro la cornice
-  // la larghezza del pannello va al css (variabile --pw in fasce.css): il pannello è HTML, non è nel canvas
-  document.documentElement.style.setProperty('--pw', panel - 5 + 'px');
+// totali per nazione e per categoria
+function sommaProteste() {
+  for (let i = 0; i < State.records.length; i++) {
+    let r = State.records[i];
 
-  area = { x: FRAME + panel, y: FRAME, w: width - 2 * FRAME - panel, h: height - 2 * FRAME };
-  // fitView dà centro e zoom per inquadrare VIEW; project() vuole anche la misura, quindi la aggiungiamo
-  view = p5.geo.fitView(VIEW, area.w, area.h, { padding: 16 });
-  view.width = area.w;
-  view.height = area.h;
+    if (dati[r.cty] == undefined) {
+      dati[r.cty] = { tot: 0, mac: {} };
+    }
+    if (dati[r.cty].mac[r.mot] == undefined) {
+      dati[r.cty].mac[r.mot] = 0;
+    }
 
-  shapes = [];
-  for (const poly of geoPolygons(EUROPE_GEO)) {
-    // ogni forma ha un contorno esterno e, a volte, dei buchi: li mettiamo tutti in "rings"
-    const rings = [toPixels(poly.outer)];
-    for (const hole of poly.holes) rings.push(toPixels(hole));
-    shapes.push({ iso2: poly.properties.iso2, poly: poly, rings: rings });
+    dati[r.cty].tot += r.value;
+    dati[r.cty].mac[r.mot] += r.value;
   }
 }
 
-// trasforma un contorno di punti lat/lon in punti in pixel.
-// La Russia passa da +180° a −180° di longitudine: i suoi punti negativi si fermano a 179,9°,
-// così il suo estremo est resta fuori dallo schermo a destra invece di attraversare la mappa
-function toPixels(ring) {
+// posizione di pannello e mappa, contorni in pixel
+function calcolaLayout() {
+  let terzo = (width - 2 * CORNICE) / 3;
+  pannello = { x: CORNICE + 15, y: CORNICE + 15, w: terzo - 15, h: height - 2 * CORNICE - 30 };
+
+  riquadro = {
+    x: CORNICE + terzo,
+    y: CORNICE,
+    w: width - 2 * CORNICE - terzo,
+    h: height - 2 * CORNICE,
+  };
+
+  vista = p5.geo.fitView(INQUADRATURA, riquadro.w, riquadro.h, { padding: 16 });
+  vista.width = riquadro.w;
+  vista.height = riquadro.h;
+
+  forme = [];
+  let poligoni = geoPolygons(EUROPE_GEO);
+
+  for (let i = 0; i < poligoni.length; i++) {
+    let poly = poligoni[i];
+    let contorni = [inPixel(poly.outer)];
+
+    for (let j = 0; j < poly.holes.length; j++) {
+      contorni.push(inPixel(poly.holes[j]));
+    }
+
+    forme.push({ iso2: poly.properties.iso2, poly: poly, contorni: contorni });
+  }
+}
+
+// da lat/lon a pixel
+function inPixel(contorno) {
   let minLon = 180;
   let maxLon = -180;
-  for (const q of ring) {
-    minLon = min(minLon, q.lon);
-    maxLon = max(maxLon, q.lon);
+
+  for (let i = 0; i < contorno.length; i++) {
+    minLon = min(minLon, contorno[i].lon);
+    maxLon = max(maxLon, contorno[i].lon);
   }
-  const wraps = maxLon - minLon > 180;  // vero solo per la Russia
 
-  const points = [];
-  for (const q of ring) {
-    let lon = q.lon;
-    if (wraps && lon < 0) lon = 179.9;
-    points.push(toScreen(q.lat, lon));
+  // solo la Russia supera i 180°
+  let russia = maxLon - minLon > 180;
+
+  let punti = [];
+  for (let i = 0; i < contorno.length; i++) {
+    let lon = contorno[i].lon;
+    if (russia && lon < 0) {
+      lon = 179.9;
+    }
+    punti.push(suSchermo(contorno[i].lat, lon));
   }
-  return points;
+
+  return punti;
 }
 
-// da latitudine/longitudine a pixel dello schermo, e ritorno
-function toScreen(lat, lon) {
-  const p = p5.geo.project(lat, lon, view);
-  return { x: p.x + area.x, y: p.y + area.y };
-}
-function toLatLon(x, y) {
-  return p5.geo.unproject(x - area.x, y - area.y, view);
+// da lat/lon a punto sullo schermo
+function suSchermo(lat, lon) {
+  let p = p5.geo.project(lat, lon, vista);
+  return { x: p.x + riquadro.x, y: p.y + riquadro.y };
 }
 
-// ---------------------------------------------------------------------
-//  DISEGNO
-// ---------------------------------------------------------------------
+// da punto sullo schermo a lat/lon
+function inLatLon(x, y) {
+  return p5.geo.unproject(x - riquadro.x, y - riquadro.y, vista);
+}
+
+// sito, mappa sotto le sezioni, nav sopra a tutto
 function draw() {
-  clear();
-  strokeWeight(0.7);
+  background(255);
+  animaScorrimento();
+  disegnaSito();
 
-  // le nazioni
-  for (const s of shapes) {
-    fill(countryColor(s.iso2));
-    stroke(255);
-    if (s.iso2 && (s.iso2 === selCountry || s.iso2 === hover)) { stroke(0); strokeWeight(1.5); }
+  if (mappaY() < height) {
+    push();
+    translate(0, mappaY());
+    beginClip();
+    rect(0, 0, width, height);
+    endClip();
+    disegnaMappa();
+    pop();
+  }
+  disegnaNav();
+}
+
+function disegnaMappa() {
+  for (let i = 0; i < forme.length; i++) {
+    let forma = forme[i];
+
+    fill(coloreNazione(forma.iso2));
+    if (forma.iso2 && (forma.iso2 == nazioneScelta || forma.iso2 == nazioneSotto)) {
+      stroke(0);
+      strokeWeight(1.5);
+    } else {
+      stroke(255);
+      strokeWeight(0.7);
+    }
+
     beginShape();
-    for (const ring of s.rings) {
+    for (let j = 0; j < forma.contorni.length; j++) {
+      let contorno = forma.contorni[j];
       beginContour();
-      for (const p of ring) vertex(p.x, p.y);
+      for (let k = 0; k < contorno.length; k++) {
+        vertex(contorno[k].x, contorno[k].y);
+      }
       endContour(CLOSE);
     }
     endShape();
-    strokeWeight(0.7);
   }
 
-  // le sigle
   noStroke();
   fill(0);
+  textFont(fontTesto);
+  textWeight(400);
   textAlign(CENTER, CENTER);
   textSize(9);
-  for (const paese of PAESI) {         // [iso2, iso3, nome, peso, lat, lon] (js/data.js)
-    const p = toScreen(paese[4], paese[5]);
-    if (p.x > area.x) text(paese[1], p.x, p.y);   // non sotto il pannello
+  for (let i = 0; i < PAESI.length; i++) {
+    let p = suSchermo(PAESI[i][4], PAESI[i][5]);
+    if (p.x > riquadro.x) {
+      text(PAESI[i][1], p.x, p.y);
+    }
   }
+
+  disegnaPannello();
+  disegnaCornice();
+  disegnaIstruzioni();
 }
 
-// colore di una nazione: grigio (o il colore della categoria scelta), più scuro con più proteste.
-// La scala è a radice quadrata (sqrt), così le nazioni più grandi non schiacciano le altre
-function countryColor(c) {
-  if (!DATA[c]) return color(247);                     // nazione senza dati
-  const value = selCat ? DATA[c].mac[selCat] || 0 : DATA[c].tot;
-  const t = sqrt(value / maxValue());
-  const dark = selCat ? color(State.mot(selCat).color) : color(108);
-  const col = lerpColor(color(225), dark, t);
-  if (selCountry && c !== selCountry) col.setAlpha(110);   // con una nazione scelta, le altre più chiare
-  return col;
+// più proteste, colore più scuro (scala a radice quadrata)
+function coloreNazione(c) {
+  if (dati[c] == undefined) {
+    return color(247);
+  }
+
+  let scuro = color(108);
+  if (categoriaScelta) {
+    scuro = color(State.mot(categoriaScelta).color);
+  }
+
+  let t = sqrt(valoreDi(c) / valoreMassimo());
+  let colore = lerpColor(color(225), scuro, t);
+
+  if (nazioneScelta && c != nazioneScelta) {
+    colore.setAlpha(110);
+  }
+  return colore;
 }
 
-// il valore più alto fra le nazioni (in tutto, o per la categoria scelta)
-function maxValue() {
+// il valore più alto fra le nazioni
+function valoreMassimo() {
   let m = 1;
-  for (const c in DATA) m = max(m, selCat ? DATA[c].mac[selCat] || 0 : DATA[c].tot);
+  for (let i = 0; i < PAESI.length; i++) {
+    if (dati[PAESI[i][0]]) {
+      m = max(m, valoreDi(PAESI[i][0]));
+    }
+  }
   return m;
 }
 
-// ---------------------------------------------------------------------
-//  CORNICE (le 12 categorie) E PANNELLO
-//  Sono HTML (posizionati dal css), scritti con select() e .html() di p5
-// ---------------------------------------------------------------------
+// proteste della nazione, o solo della categoria scelta
+function valoreDi(c) {
+  if (categoriaScelta) {
+    return protesteDi(c, categoriaScelta);
+  }
+  return dati[c].tot;
+}
 
-// scrive le 12 categorie nella cornice e dice cosa fare al clic su ognuna
-function buildFrame() {
-  let html = '';
-  for (const side in SIDES) {
-    html += `<div class="band ${side}">`;
-    for (const id of SIDES[side]) {
-      const m = State.mot(id);
-      html += `<div class="macro" data-m="${id}"><span class="ms" style="color:${m.color}">${m.icon}</span>` +
-        `<div class="t"><span>${m.full}</span><b></b></div></div>`;
+// proteste di una nazione in una categoria
+function protesteDi(c, cat) {
+  if (dati[c].mac[cat] == undefined) {
+    return 0;
+  }
+  return dati[c].mac[cat];
+}
+
+// nazione sotto il punto, o null
+function nazioneIn(x, y) {
+  if (x < riquadro.x || x > riquadro.x + riquadro.w || y < riquadro.y || y > riquadro.y + riquadro.h) {
+    return null;
+  }
+
+  let q = inLatLon(x, y);
+  for (let i = 0; i < forme.length; i++) {
+    let forma = forme[i];
+    if (dati[forma.iso2] && p5.geo.containsLatLon(forma.poly, q.lat, q.lon)) {
+      return forma.iso2;
     }
-    html += `</div>`;
-  }
-  select('#frame').html(html);
-
-  for (const m of MOTIVI) {
-    select(`.macro[data-m="${m.id}"]`).mouseClicked(() => {
-      selCat = selCat === m.id ? null : m.id;          // di nuovo la stessa: la si toglie
-      updatePanel();
-      redraw();
-    });
-  }
-}
-
-// riscrive il pannello di sinistra e i numeri nella cornice
-function updatePanel() {
-  let html;
-  if (selCountry) html = countryHTML(selCountry);
-  else if (selCat) html = categoryHTML(selCat);
-  else html = europeHTML();
-  select('#detail').html(html);
-
-  for (const m of MOTIVI) {
-    const n = selCountry ? DATA[selCountry].mac[m.id] || 0 : totalOf(m.id);
-    select(`.macro[data-m="${m.id}"] b`).html(nfc(n));
-    select(`.macro[data-m="${m.id}"]`).style('background', selCat === m.id ? '#ebe8e2' : '');
-  }
-}
-
-// le proteste di una categoria in tutta Europa
-function totalOf(cat) {
-  let s = 0;
-  for (const c in DATA) s += DATA[c].mac[cat] || 0;
-  return s;
-}
-
-// una riga con nome, numero e barretta (per gli elenchi del pannello)
-function row(label, value, maxV, col) {
-  return `<div class="mrow"><span>${label}</span><b>${nfc(value)}</b>` +
-    `<div class="track"><i style="width:${value / maxV * 100}%;background:${col}"></i></div></div>`;
-}
-
-// le tre schede del pannello: tutta l'Europa, una categoria, una nazione.
-// Gli elenchi si ordinano dal più grande al più piccolo con sort((a, b) => b − a)
-function europeHTML() {
-  const list = Object.keys(DATA).sort((a, b) => DATA[b].tot - DATA[a].tot);
-  let tot = 0;
-  for (const c of list) tot += DATA[c].tot;
-  let html = `<h2>Europe</h2><div class="big">${nfc(tot)}</div><div class="note">protests, 2020–2025</div>` +
-    `<p class="note">Click a category to colour the countries by it, or a country to see its numbers.</p>` +
-    `<h3>Countries with the most protests</h3>`;
-  for (const c of list.slice(0, 10)) html += row(State.countryName(c), DATA[c].tot, DATA[list[0]].tot, '#8e8e93');
-  return html;
-}
-
-function categoryHTML(cat) {
-  const m = State.mot(cat);
-  const list = Object.keys(DATA).filter(c => DATA[c].mac[cat]).sort((a, b) => DATA[b].mac[cat] - DATA[a].mac[cat]);
-  let html = `<h2>${m.full}</h2><div class="big">${nfc(totalOf(cat))}</div><div class="note">protests, 2020–2025</div>` +
-    `<h3>Countries</h3>`;
-  for (const c of list) html += row(State.countryName(c), DATA[c].mac[cat], DATA[list[0]].mac[cat], m.color);
-  return html;
-}
-
-function countryHTML(c) {
-  const d = DATA[c];
-  const cats = MOTIVI.filter(m => d.mac[m.id]).sort((a, b) => d.mac[b.id] - d.mac[a.id]);
-  let html = `<h2>${State.countryName(c)}</h2><div class="big">${nfc(d.tot)}</div><div class="note">protests, 2020–2025</div>` +
-    `<h3>By category</h3>`;
-  for (const m of cats) html += row(m.full, d.mac[m.id], d.mac[cats[0].id], m.color);
-  return html;
-}
-
-// ---------------------------------------------------------------------
-//  MOUSE E TASTIERA
-// ---------------------------------------------------------------------
-
-// la nazione sotto il punto (x, y) dello schermo, o null
-function countryAt(x, y) {
-  if (x < area.x || x > area.x + area.w || y < area.y || y > area.y + area.h) return null;   // fuori dalla mappa
-  const q = toLatLon(x, y);
-  for (const s of shapes) {
-    if (DATA[s.iso2] && p5.geo.containsLatLon(s.poly, q.lat, q.lon)) return s.iso2;
   }
   return null;
 }
 
-// il mouse sopra una nazione: contorno nero e cursore a manina, per far capire che si può cliccare
+// evidenzia quello che c'è sotto il mouse
 function mouseMoved() {
-  const c = countryAt(mouseX, mouseY);
-  if (c !== hover) {
-    hover = c;
-    cursor(c ? HAND : ARROW);
+  // posizione del mouse dentro la mappa
+  let x = mouseX;
+  let y = mouseY - mappaY();
+
+  let p = pulsanteIn(mouseX, mouseY);
+  let c = null;
+  let cella = null;
+  if (p == -1 && !sopraNav(mouseY)) {
+    c = nazioneIn(x, y);
+    cella = cellaIn(x, y);
+  }
+  if (c != nazioneSotto || cella != cellaSotto || p != pulsanteSotto) {
+    nazioneSotto = c;
+    cellaSotto = cella;
+    pulsanteSotto = p;
     redraw();
+  }
+  if (p != -1 || c || cella || sopraChiudi(x, y)) {
+    cursor(HAND);
+  } else {
+    cursor(ARROW);
   }
 }
 
-// clic sul canvas (vedi setup): sceglie la nazione
-function clickMap() {
-  const c = countryAt(mouseX, mouseY);
-  selCountry = c === selCountry ? null : c;             // clic sul mare (c = null) o di nuovo sulla stessa: la si toglie
-  updatePanel();
+// pulsanti, istruzioni, cornice e infine nazioni
+function clic() {
+  let p = pulsanteIn(mouseX, mouseY);
+  if (p != -1) {
+    vaiA(pulsanti[p].meta);
+    return;
+  }
+  if (sopraNav(mouseY)) {
+    return;
+  }
+
+  let x = mouseX;
+  let y = mouseY - mappaY();
+  if (dentroIstruzioni(x, y)) {
+    clicIstruzioni(x, y);
+    return;
+  }
+  if (dentroPannello(x, y)) {
+    return;
+  }
+
+  let cella = cellaIn(x, y);
+  if (cella) {
+    cambiaCategoria(cella);
+    return;
+  }
+
+  // stessa nazione o mare: torna all'Europa
+  let c = nazioneIn(x, y);
+  if (c == nazioneScelta) {
+    nazioneScelta = null;
+  } else {
+    nazioneScelta = c;
+  }
+  aggiornaPannello();
   redraw();
 }
 
-// Esc: si torna all'inizio
+// Esc: torna all'Europa
 function keyPressed() {
-  if (key === 'Escape') {
-    selCountry = null;
-    selCat = null;
-    updatePanel();
+  if (key == 'Escape') {
+    nazioneScelta = null;
+    categoriaScelta = null;
+    aggiornaPannello();
     redraw();
   }
 }

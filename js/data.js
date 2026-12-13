@@ -1,13 +1,8 @@
-// =====================================================================
-//  Dati di base: categorie (macro e micro), paesi, anni.
-//  I numeri delle proteste non sono qui: stanno in acled-data.js.
-// =====================================================================
+// categorie, paesi e anni (i numeri sono in data/proteste.csv)
 
-// ---------- Categorie: 12 macro × 6 micro ----------
-// Accorpate dalle 18 categorie tematiche del codebook (la 99 "Non determinabile" resta fuori).
-// `codes` = sottocategorie originali che confluiscono in ogni micro (vedi CATEGORIE.md).
+// 12 macro × 6 micro
 
-// costruisce una macro-categoria con le sue 6 micro; ogni micro riceve un id del tipo 'm2.5'
+// una categoria con le sue 6 sottocategorie
 function CAT(id, short, full, color, microList) {
   const micro = [];
   for (let i = 0; i < microList.length; i++) {
@@ -22,10 +17,6 @@ function CAT(id, short, full, color, microList) {
   return { id: id, short: short, full: full, color: color, micro: micro };
 }
 
-// colori: una tinta diversa per ogni macro, scuri abbastanza da leggersi sul bianco (dai colori di sistema
-// Apple "contrasto alto", ritoccati). Prima erano i colori Apple standard:
-// m1 #0088ff · m2 #ff8d28 · m3 #ff2d55 · m4 #cb30e0 · m5 #6155f5 · m6 #34c759 · m7 #00c3d0 · m8 #00c8b3 ·
-// m9 #ffcc00 · m10 #ac7f5e · m11 #ff383c · m12 #00c0e8
 const MOTIVI = [
   CAT('m1', 'Politica', 'Politica e democrazia', '#1e6ef4', [
     ['Contro il governo', 'Opposizione al governo e proteste antigovernative', ['01.01', '01.06']],
@@ -125,14 +116,10 @@ const MOTIVI = [
   ]),
 ];
 
-// ---------- Icone delle macro (Google Material Symbols, Outlined, spessore 300) ----------
-// nome dell'icona su https://fonts.google.com/icons; il font si carica in index.html (solo queste icone)
 const ICONE = { m1: 'how_to_vote', m2: 'work', m3: 'front_hand', m4: 'female', m5: 'gavel', m6: 'eco',
   m7: 'school', m8: 'apartment', m9: 'luggage', m10: 'fingerprint', m11: 'public', m12: 'groups' };
 for (const m of MOTIVI) m.icon = ICONE[m.id];
 
-// ---------- Nomi inglesi (come nel CSV ACLED) ----------
-// [macro, nome breve per l'anello quando quello completo non ci sta, [6 micro]]
 const CAT_EN = {
   m1:  ['Politics and democracy', 'Politics', ['Against the government', 'Resignations and corruption', 'Pro-government and parties', 'Political reforms', 'Disputed elections', 'Democratic rights']],
   m2:  ['Labour and economy', 'Labour', ['Wages and pensions', 'Jobs', 'Working conditions and precarity', 'Unions and strikes', 'Cost of living and energy', 'Taxation and austerity']],
@@ -147,10 +134,10 @@ const CAT_EN = {
   m11: ['War and international politics', 'War', ['Against war', 'Support for one side', 'International solidarity', 'Interventions and occupations', 'Diplomacy', 'Sanctions']],
   m12: ['Community, memory and local area', 'Community', ['Commemorations and mourning', 'Historical anniversaries', 'Solidarity with arrestees', 'Local government', 'Spaces and neighbourhoods', 'Local safety']],
 };
-// Sostituisce i nomi italiani di categorie e sottocategorie con quelli inglesi (chiamata da index.html)
+// nomi in inglese al posto dell'italiano
 function useEnglishCategories() {
   for (const m of MOTIVI) {
-    const en = CAT_EN[m.id];          // [nome completo, nome breve, [6 micro]]
+    const en = CAT_EN[m.id];
     m.full = en[0];
     m.short = en[1];
     for (let i = 0; i < m.micro.length; i++) {
@@ -160,9 +147,7 @@ function useEnglishCategories() {
   }
 }
 
-// ---------- Paesi del continente europeo ----------
 // [iso2, iso3, nome, peso (≈ popolazione in milioni), lat, lon]
-// lat/lon = punto in cui la mappa scrive la sigla del paese (il suo centro "visivo")
 const PAESI = [
   ['AL','ALB','Albania',2.8, 41.1, 20.0],
   ['AD','AND','Andorra',0.08, 42.55, 1.6],
@@ -212,8 +197,7 @@ const PAESI = [
   ['VA','VAT','Vatican City',0.001, 41.9, 12.45],
 ];
 
-// Microstati: troppo piccoli per essere cliccati sulla mappa
+// troppo piccoli per il clic
 const MICROSTATI = ['AD', 'LI', 'MC', 'SM', 'VA'];
 
-// ---------- Anni ----------
 const ANNI = [2020, 2021, 2022, 2023, 2024, 2025];

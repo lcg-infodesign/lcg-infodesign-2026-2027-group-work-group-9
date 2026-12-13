@@ -3,3 +3,6 @@
 
 # dati grezzi ACLED
 ACLED_2020-2026_macro_micro_EN.csv
+
+# file vecchi, solo in locale
+_archivio/
