@@ -1,12 +1,13 @@
 // clic, tasti e cursore
 
-// mano sopra quello che si può cliccare (niente hover sulla mappa)
+// mano sopra quello che si può cliccare, riquadro sulla nazione
 function mouseMoved() {
+  aggiornaSopra();
   let x = mouseX;
   let y = mouseY;
   let sopra = pulsanteIn(mouseX, mouseY) != -1;
   if (!sopra) {
-    sopra = nazioneIn(x, y) != null || cellaIn(x, y) != null || sopraChiudi(x, y);
+    sopra = nazioneIn(x, y) != null || cellaIn(x, y) != null;
   }
   if (sopra) {
     cursor(HAND);
@@ -15,7 +16,7 @@ function mouseMoved() {
   }
 }
 
-// pulsanti, istruzioni, cornice e infine nazioni
+// pulsanti, cornice e infine nazioni
 function clic() {
   let p = pulsanteIn(mouseX, mouseY);
   if (p != -1) {
@@ -25,10 +26,6 @@ function clic() {
 
   let x = mouseX;
   let y = mouseY;
-  if (dentroIstruzioni(x, y)) {
-    clicIstruzioni(x, y);
-    return;
-  }
   if (dentroPannello(x, y)) {
     return;
   }

@@ -215,4 +215,34 @@ canvas { display: block; }
 #team .vai_mappa { grid-row: 2; align-self: end; }
 
 /* la mappa, alta quanto lo schermo */
-#explore { height: 100vh; overflow: hidden; }
+#explore { position: relative; height: 100vh; overflow: hidden; }
+
+/* riquadro "How to read the map": sopra la mappa, accanto al pannello */
+#istruzioni {
+  position: absolute;
+  left: calc(max(260px, 100vw * 292 / 1440) + 30px);
+  top: 80px;
+  width: 340px;
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid var(--inchiostro);
+  border-radius: 28px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+}
+#istruzioni h2 { margin: 0 0 20px; font-family: 'Rubik Dirt', sans-serif; font-size: 40px; line-height: 38px; font-weight: 400; }
+#istruzioni p { margin: 0 0 16px; font-size: 17px; line-height: 25px; font-weight: 300; }
+#istruzioni p:last-child { margin-bottom: 0; }
+#istruzioni b { font-weight: 700; }
+#chiudi_istruzioni {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--inchiostro);
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+}
+#chiudi_istruzioni:hover { background: #e5e5ea; }

@@ -18,7 +18,7 @@ function animaFasce() {
   }
 }
 
-// nazione (o regione) scelta: le sue 12 fasce; solo categoria: fasce verso tutte
+// nazione (o regione) scelta: le sue 12 fasce; con la sola categoria la mappa si colora
 function disegnaFasce() {
   if (zoomNazione) {
     fasceRegioni();
@@ -26,8 +26,6 @@ function disegnaFasce() {
     coppia(dati[nazioneScelta].mac, puntoNazione(nazioneScelta), dati[confronto].mac, puntoNazione(confronto));
   } else if (nazioneScelta) {
     fasceVerso(puntoNazione(nazioneScelta), dati[nazioneScelta].mac, 0, 0);
-  } else if (categoriaScelta) {
-    fasceCategoria(categoriaScelta, vociNazioni(categoriaScelta));
   }
 }
 
@@ -38,8 +36,6 @@ function fasceRegioni() {
     coppia(datoRegione(c, regioneScelta).mac, puntoRegione(regioneScelta), datoRegione(c, confronto).mac, puntoRegione(confronto));
   } else if (regioneScelta) {
     fasceVerso(puntoRegione(regioneScelta), datoRegione(c, regioneScelta).mac, 0, 0);
-  } else if (categoriaScelta) {
-    fasceCategoria(categoriaScelta, vociRegioni(categoriaScelta));
   }
 }
 
@@ -130,64 +126,6 @@ function fasceVerso(arrivo, mac, massimo, lato) {
       fill(colore);
       fascia(partenza, arrivo, max(larga, 1), max(larga * 0.2, 1));
     }
-  }
-}
-
-// nazioni con proteste della categoria
-function vociNazioni(cat) {
-  let voci = [];
-  for (let i = 0; i < PAESI.length; i++) {
-    let c = PAESI[i][0];
-    if (dati[c] && protesteDi(c, cat) > 0) {
-      voci.push({ n: protesteDi(c, cat), punto: puntoNazione(c) });
-    }
-  }
-  return voci;
-}
-
-// regioni della nazione ingrandita con proteste della categoria, una volta sola
-function vociRegioni(cat) {
-  let voci = [];
-  let fatte = [];
-  for (let i = 0; i < formeRegioni.length; i++) {
-    let nome = formeRegioni[i].nome;
-    let n = numero(datoRegione(zoomNazione, nome).mac, cat);
-    if (n > 0 && !fatte.includes(nome)) {
-      fatte.push(nome);
-      voci.push({ n: n, punto: puntoRegione(nome) });
-    }
-  }
-  return voci;
-}
-
-// dalla cella della categoria a ogni area, una accanto all'altra
-function fasceCategoria(cat, voci) {
-  let celle = celleCornice();
-  let cella = null;
-  for (let i = 0; i < celle.length; i++) {
-    if (celle[i].id == cat) {
-      cella = celle[i];
-    }
-  }
-
-  // da ovest a est, così le fasce si incrociano poco
-  voci.sort((a, b) => a.punto.x - b.punto.x);
-  let totale = 0;
-  for (let i = 0; i < voci.length; i++) {
-    totale += voci[i].n;
-  }
-
-  // la cella si divide tra le aree: più proteste, fascia più larga
-  let x = cella.x + 16;
-  let colore = color(State.mot(cat).color);
-  colore.setAlpha(140);
-  noStroke();
-  fill(colore);
-  for (let i = 0; i < voci.length; i++) {
-    let larga = (cella.w - 32) * voci[i].n / totale;
-    let partenza = { x: x + larga / 2, y: bordoCella(cella) };
-    fascia(partenza, voci[i].punto, max(larga, 0.8), max(larga * 0.3, 0.8));
-    x += larga;
   }
 }
 

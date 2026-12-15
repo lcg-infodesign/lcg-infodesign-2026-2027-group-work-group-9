@@ -28,6 +28,11 @@ function scriviNumeri() {
   }
 }
 
+// la ✕ nasconde il riquadro "How to read the map"
+function chiudiIstruzioni() {
+  select('#istruzioni').hide();
+}
+
 // salva un'area cliccabile del canvas
 function aggiungiPulsante(x, y, w, h, meta) {
   pulsanti.push({ x: x, y: y, w: w, h: h, meta: meta });

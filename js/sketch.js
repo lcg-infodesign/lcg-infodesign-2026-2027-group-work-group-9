@@ -33,6 +33,7 @@ async function setup() {
   let canvas = createCanvas(sezione.width, sezione.height);
   canvas.parent(sezione);
   canvas.mousePressed(clic);
+  select('#chiudi_istruzioni').mousePressed(chiudiIstruzioni);
 
   sommaProteste();
   contaNumeri();
@@ -159,7 +160,7 @@ function disegnaMappa() {
     let forma = forme[i];
 
     fill(coloreNazione(forma.iso2));
-    // solo la nazione scelta ha il bordo (se non ha le regioni), niente hover
+    // la nazione scelta ha il bordo, se non ha le regioni
     if (forma.iso2 && (forma.iso2 == nazioneScelta || forma.iso2 == confronto) && formeRegioni.length == 0) {
       stroke(0);
       strokeWeight(1.5);
@@ -168,17 +169,9 @@ function disegnaMappa() {
       strokeWeight(0.7);
     }
 
-    beginShape();
-    for (let j = 0; j < forma.contorni.length; j++) {
-      let contorno = forma.contorni[j];
-      beginContour();
-      for (let k = 0; k < contorno.length; k++) {
-        vertex(contorno[k].x, contorno[k].y);
-      }
-      endContour(CLOSE);
-    }
-    endShape();
+    disegnaForma(forma);
   }
+  bordoSopra();
 
   // nazione ingrandita: le sue regioni
   disegnaRegioni();
@@ -204,7 +197,20 @@ function disegnaMappa() {
 
   disegnaPannello();
   disegnaCornice();
-  disegnaIstruzioni();
+  disegnaSuggerimento();
+}
+
+function disegnaForma(forma) {
+  beginShape();
+  for (let j = 0; j < forma.contorni.length; j++) {
+    let contorno = forma.contorni[j];
+    beginContour();
+    for (let k = 0; k < contorno.length; k++) {
+      vertex(contorno[k].x, contorno[k].y);
+    }
+    endContour(CLOSE);
+  }
+  endShape();
 }
 
 // più proteste, colore più scuro (scala a radice quadrata)
@@ -213,16 +219,29 @@ function coloreNazione(c) {
     return color(247);
   }
 
-  // con le fasce la mappa resta grigia: viste separate
-  if (nazioneScelta || categoriaScelta) {
+  // con le fasce la mappa resta grigia
+  if (nazioneScelta) {
     if (c == nazioneScelta || c == confronto) {
       return color(170);
     }
     return color(225);
   }
 
-  let t = sqrt(dati[c].tot / valoreMassimo());
-  return lerpColor(color(225), color(108), t);
+  // solo categoria: dal grigio chiaro al colore della categoria
+  let scuro = color(108);
+  if (categoriaScelta) {
+    scuro = color(State.mot(categoriaScelta).color);
+  }
+  let t = sqrt(valoreNazione(c) / valoreMassimo());
+  return lerpColor(color(225), scuro, t);
+}
+
+// proteste della nazione: tutte o della categoria scelta
+function valoreNazione(c) {
+  if (categoriaScelta) {
+    return protesteDi(c, categoriaScelta);
+  }
+  return dati[c].tot;
 }
 
 // il valore più alto fra le nazioni
@@ -230,7 +249,7 @@ function valoreMassimo() {
   let m = 1;
   for (let i = 0; i < PAESI.length; i++) {
     if (dati[PAESI[i][0]]) {
-      m = max(m, dati[PAESI[i][0]].tot);
+      m = max(m, valoreNazione(PAESI[i][0]));
     }
   }
   return m;

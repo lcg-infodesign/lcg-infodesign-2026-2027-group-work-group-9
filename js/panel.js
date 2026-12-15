@@ -36,6 +36,11 @@ function disegnaPannello() {
   pop();
 }
 
+// spazio in più tra le lettere, in pixel
+function spaziatura(px) {
+  drawingContext.letterSpacing = px + 'px';
+}
+
 // nuova scheda: torna in cima
 function aggiornaPannello() {
   scorrimento = 0;
