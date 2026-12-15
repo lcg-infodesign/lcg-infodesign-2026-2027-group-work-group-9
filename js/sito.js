@@ -1,19 +1,13 @@
 // la pagina è più alta del canvas: si disegna tutto spostato in su di scrollPagina
 
-const ALTEZZA_NAV = 56;
-const VOCI_NAV = [['Home', 'hero'], ['Team', 'team'], ['Method', 'method'], ['Explore', 'mappa']];
+// altezza della nav, cambia con la scala in disegnaNav
+let ALTEZZA_NAV = 56;
 
 let scrollPagina = 0;
 let obiettivo = null;
-let inizio = { hero: 0, about: 0, team: 0, method: 0, mappa: 3000 };
-let altezzaTeam = 1200;
-
-let margine = 32;
-let xColonna;
-let larghezzaColonna;
+let inizio = { hero: 0, about: 0, method: 0, team: 0, mappa: 3000 };
 
 let pulsanti = [];
-let pulsanteSotto = -1;
 
 let numeri;
 
@@ -32,85 +26,9 @@ function contaNumeri() {
   }
 }
 
-// le sezioni una sotto l'altra
+// la home del Figma (home.js, metodo.js, team.js)
 function disegnaSito() {
-  margine = 32;
-  if (width < 760) {
-    margine = 16;
-  }
-  larghezzaColonna = min(width, 1120) - 2 * margine;
-  xColonna = (width - larghezzaColonna) / 2;
-  pulsanti = [];
-
-  let y = -scrollPagina;
-  inizio.hero = y + scrollPagina;
-  y = sezioneHero(y);
-  inizio.about = y + scrollPagina;
-  y = sezioneAbout(y);
-  inizio.team = y + scrollPagina;
-  y = sezioneTeam(y);
-  inizio.method = y + scrollPagina;
-  y = sezioneMethod(y);
-  inizio.mappa = y + scrollPagina;
-}
-
-// barra in alto con i link
-function disegnaNav() {
-  if (!navVisibile()) {
-    return;
-  }
-  noStroke();
-  fill(255, 235);
-  rect(0, 0, width, ALTEZZA_NAV);
-  if (scrollPagina > 8) {
-    stroke(LINEA);
-    line(0, ALTEZZA_NAV, width, ALTEZZA_NAV);
-  }
-
-  noStroke();
-  fill(TESTO);
-  textFont(fontTitoli);
-  textWeight(400);
-  textSize(18);
-  textAlign(LEFT, CENTER);
-  text('Europe in Protest', margine, ALTEZZA_NAV / 2);
-  aggiungiPulsante(margine, 10, textWidth('Europe in Protest'), 36, 'hero');
-
-  textFont(fontTesto);
-  textWeight(500);
-  textSize(14);
-  textAlign(CENTER, CENTER);
-  let x = width - margine;
-  for (let i = VOCI_NAV.length - 1; i >= 0; i--) {
-    let esplora = VOCI_NAV[i][1] == 'mappa';
-    if (width < 760 && !esplora) {
-      continue;
-    }
-    let testo = VOCI_NAV[i][0].toUpperCase();
-    let w = textWidth(testo) + 24;
-    x -= w;
-    let sopra = aggiungiPulsante(x, 12, w, 32, VOCI_NAV[i][1]);
-
-    noStroke();
-    if (esplora) {
-      fill(TESTO);
-    } else if (sopra) {
-      fill(GRIGIO);
-    } else {
-      noFill();
-    }
-    rect(x, 12, w, 32, 8);
-
-    if (esplora) {
-      fill(255);
-    } else if (sopra) {
-      fill(TESTO);
-    } else {
-      fill(TESTO_CHIARO);
-    }
-    text(testo, x + w / 2, ALTEZZA_NAV / 2);
-    x -= 4;
-  }
+  disegnaHome();
 }
 
 // salva un'area cliccabile, dice se il mouse è sopra

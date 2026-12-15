@@ -15,7 +15,7 @@ function disegnaIstruzioni() {
   if (!istruzioniAperte) {
     return;
   }
-  istruzioni = { x: CORNICE + 30, y: CORNICE + 30, w: 340, h: 312 };
+  istruzioni = { x: 30, y: CORNICE + 30, w: 340, h: 312 };
   let x = istruzioni.x;
   let y = istruzioni.y;
 

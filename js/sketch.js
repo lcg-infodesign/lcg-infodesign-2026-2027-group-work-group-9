@@ -12,7 +12,6 @@ let dati = {};                // nazione → { tot, mac }
 
 let nazioneScelta = null;
 let categoriaScelta = null;
-let nazioneSotto = null;
 
 let fontTitoli;
 let fontMono;
@@ -22,10 +21,12 @@ let fontTesto;
 async function setup() {
   let tabella = await loadTable('data/proteste.csv', ',', 'header');
   readData(tabella);
+  await caricaRegioni();
   fontIcone = await loadFont('fonts/material-symbols.ttf');
   fontTitoli = await loadFont('fonts/RubikDirt-Regular.ttf');
   fontMono = await loadFont('fonts/CutiveMono-Regular.ttf');
   fontTesto = await loadFont('fonts/Inter.ttf');
+  await caricaHome();
 
   let canvas = createCanvas(windowWidth, windowHeight);
   canvas.mousePressed(clic);
@@ -67,17 +68,18 @@ function sommaProteste() {
 
 // posizione di pannello e mappa, contorni in pixel
 function calcolaLayout() {
-  let terzo = (width - 2 * CORNICE) / 3;
-  pannello = { x: CORNICE + 15, y: CORNICE + 15, w: terzo - 15, h: height - 2 * CORNICE - 30 };
+  // niente cornice ai lati: pannello a sinistra, mappa nel resto
+  let terzo = width / 3;
+  pannello = { x: 15, y: CORNICE + 15, w: terzo - 15, h: height - 2 * CORNICE - 30 };
 
   riquadro = {
-    x: CORNICE + terzo,
+    x: terzo,
     y: CORNICE,
-    w: width - 2 * CORNICE - terzo,
+    w: width - terzo,
     h: height - 2 * CORNICE,
   };
 
-  vista = p5.geo.fitView(INQUADRATURA, riquadro.w, riquadro.h, { padding: 16 });
+  vista = p5.geo.fitView(inquadratura(), riquadro.w, riquadro.h, { padding: 16 });
   vista.width = riquadro.w;
   vista.height = riquadro.h;
 
@@ -94,6 +96,8 @@ function calcolaLayout() {
 
     forme.push({ iso2: poly.properties.iso2, poly: poly, contorni: contorni });
   }
+
+  calcolaRegioni();
 }
 
 // da lat/lon a pixel
@@ -155,7 +159,8 @@ function disegnaMappa() {
     let forma = forme[i];
 
     fill(coloreNazione(forma.iso2));
-    if (forma.iso2 && (forma.iso2 == nazioneScelta || forma.iso2 == nazioneSotto)) {
+    // solo la nazione scelta ha il bordo (se non ha le regioni), niente hover
+    if (forma.iso2 && forma.iso2 == nazioneScelta && formeRegioni.length == 0) {
       stroke(0);
       strokeWeight(1.5);
     } else {
@@ -174,6 +179,12 @@ function disegnaMappa() {
     }
     endShape();
   }
+
+  // nazione ingrandita: le sue regioni
+  disegnaRegioni();
+
+  // fasce sopra le nazioni, sotto le sigle e il pannello
+  disegnaFasce();
 
   noStroke();
   fill(0);
@@ -199,18 +210,16 @@ function coloreNazione(c) {
     return color(247);
   }
 
-  let scuro = color(108);
-  if (categoriaScelta) {
-    scuro = color(State.mot(categoriaScelta).color);
+  // con le fasce la mappa resta grigia: viste separate
+  if (nazioneScelta || categoriaScelta) {
+    if (c == nazioneScelta) {
+      return color(170);
+    }
+    return color(225);
   }
 
-  let t = sqrt(valoreDi(c) / valoreMassimo());
-  let colore = lerpColor(color(225), scuro, t);
-
-  if (nazioneScelta && c != nazioneScelta) {
-    colore.setAlpha(110);
-  }
-  return colore;
+  let t = sqrt(dati[c].tot / valoreMassimo());
+  return lerpColor(color(225), color(108), t);
 }
 
 // il valore più alto fra le nazioni
@@ -218,18 +227,10 @@ function valoreMassimo() {
   let m = 1;
   for (let i = 0; i < PAESI.length; i++) {
     if (dati[PAESI[i][0]]) {
-      m = max(m, valoreDi(PAESI[i][0]));
+      m = max(m, dati[PAESI[i][0]].tot);
     }
   }
   return m;
-}
-
-// proteste della nazione, o solo della categoria scelta
-function valoreDi(c) {
-  if (categoriaScelta) {
-    return protesteDi(c, categoriaScelta);
-  }
-  return dati[c].tot;
 }
 
 // proteste di una nazione in una categoria
@@ -254,78 +255,4 @@ function nazioneIn(x, y) {
     }
   }
   return null;
-}
-
-// evidenzia quello che c'è sotto il mouse
-function mouseMoved() {
-  // posizione del mouse dentro la mappa
-  let x = mouseX;
-  let y = mouseY - mappaY();
-
-  let p = pulsanteIn(mouseX, mouseY);
-  let c = null;
-  let cella = null;
-  if (p == -1 && !sopraNav(mouseY)) {
-    c = nazioneIn(x, y);
-    cella = cellaIn(x, y);
-  }
-  if (c != nazioneSotto || cella != cellaSotto || p != pulsanteSotto) {
-    nazioneSotto = c;
-    cellaSotto = cella;
-    pulsanteSotto = p;
-    redraw();
-  }
-  if (p != -1 || c || cella || sopraChiudi(x, y)) {
-    cursor(HAND);
-  } else {
-    cursor(ARROW);
-  }
-}
-
-// pulsanti, istruzioni, cornice e infine nazioni
-function clic() {
-  let p = pulsanteIn(mouseX, mouseY);
-  if (p != -1) {
-    vaiA(pulsanti[p].meta);
-    return;
-  }
-  if (sopraNav(mouseY)) {
-    return;
-  }
-
-  let x = mouseX;
-  let y = mouseY - mappaY();
-  if (dentroIstruzioni(x, y)) {
-    clicIstruzioni(x, y);
-    return;
-  }
-  if (dentroPannello(x, y)) {
-    return;
-  }
-
-  let cella = cellaIn(x, y);
-  if (cella) {
-    cambiaCategoria(cella);
-    return;
-  }
-
-  // stessa nazione o mare: torna all'Europa
-  let c = nazioneIn(x, y);
-  if (c == nazioneScelta) {
-    nazioneScelta = null;
-  } else {
-    nazioneScelta = c;
-  }
-  aggiornaPannello();
-  redraw();
-}
-
-// Esc: torna all'Europa
-function keyPressed() {
-  if (key == 'Escape') {
-    nazioneScelta = null;
-    categoriaScelta = null;
-    aggiornaPannello();
-    redraw();
-  }
 }
