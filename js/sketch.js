@@ -24,28 +24,32 @@ async function setup() {
   await caricaRegioni();
   fontIcone = await loadFont('fonts/material-symbols.ttf');
   fontTitoli = await loadFont('fonts/RubikDirt-Regular.ttf');
-  fontMono = await loadFont('fonts/CutiveMono-Regular.ttf');
+  fontMono = await loadFont('fonts/ABCMaxiSharpMono-Regular-Trial.woff2');
   fontTesto = await loadFont('fonts/Inter.ttf');
-  await caricaHome();
+  await caricaBandiere();
 
-  let canvas = createCanvas(windowWidth, windowHeight);
+  // il canvas riempie la sezione della mappa
+  let sezione = select('#explore');
+  let canvas = createCanvas(sezione.width, sezione.height);
+  canvas.parent(sezione);
   canvas.mousePressed(clic);
 
   sommaProteste();
   contaNumeri();
+  scriviNumeri();
 
   calcolaLayout();
   aggiornaPannello();
   noLoop();
-  // prima prova: misura le altezze delle sezioni
-  draw();
+  leggiIndirizzo();
+  redraw();
 }
 
 // finestra ridimensionata: ricalcola tutto
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
+  let sezione = select('#explore');
+  resizeCanvas(sezione.width, sezione.height);
   calcolaLayout();
-  draw();
   redraw();
 }
 
@@ -68,14 +72,14 @@ function sommaProteste() {
 
 // posizione di pannello e mappa, contorni in pixel
 function calcolaLayout() {
-  // niente cornice ai lati: pannello a sinistra, mappa nel resto
-  let terzo = width / 3;
-  pannello = { x: 15, y: CORNICE + 15, w: terzo - 15, h: height - 2 * CORNICE - 30 };
+  // pannello alto quanto la mappa, largo 3 colonne della griglia
+  let largo = max(260, width * 292 / 1440);
+  pannello = { x: 0, y: 0, w: largo, h: height };
 
   riquadro = {
-    x: terzo,
+    x: largo,
     y: CORNICE,
-    w: width - terzo,
+    w: width - largo,
     h: height - 2 * CORNICE,
   };
 
@@ -136,22 +140,18 @@ function inLatLon(x, y) {
   return p5.geo.unproject(x - riquadro.x, y - riquadro.y, vista);
 }
 
-// sito, mappa sotto le sezioni, nav sopra a tutto
+// la mappa; si ridisegna a ogni frame solo finché le fasce crescono
 function draw() {
   background(255);
-  animaScorrimento();
-  disegnaSito();
+  pulsanti = [];
+  animaFasce();
+  disegnaMappa();
 
-  if (mappaY() < height) {
-    push();
-    translate(0, mappaY());
-    beginClip();
-    rect(0, 0, width, height);
-    endClip();
-    disegnaMappa();
-    pop();
+  if (crescita == 1) {
+    noLoop();
+  } else {
+    loop();
   }
-  disegnaNav();
 }
 
 function disegnaMappa() {
@@ -160,7 +160,7 @@ function disegnaMappa() {
 
     fill(coloreNazione(forma.iso2));
     // solo la nazione scelta ha il bordo (se non ha le regioni), niente hover
-    if (forma.iso2 && forma.iso2 == nazioneScelta && formeRegioni.length == 0) {
+    if (forma.iso2 && (forma.iso2 == nazioneScelta || forma.iso2 == confronto) && formeRegioni.length == 0) {
       stroke(0);
       strokeWeight(1.5);
     } else {
@@ -199,6 +199,9 @@ function disegnaMappa() {
     }
   }
 
+  // nella nazione ingrandita, sopra le sigle
+  disegnaCitta();
+
   disegnaPannello();
   disegnaCornice();
   disegnaIstruzioni();
@@ -212,7 +215,7 @@ function coloreNazione(c) {
 
   // con le fasce la mappa resta grigia: viste separate
   if (nazioneScelta || categoriaScelta) {
-    if (c == nazioneScelta) {
+    if (c == nazioneScelta || c == confronto) {
       return color(170);
     }
     return color(225);

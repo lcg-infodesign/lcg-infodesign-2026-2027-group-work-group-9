@@ -3,9 +3,9 @@
 // mano sopra quello che si può cliccare (niente hover sulla mappa)
 function mouseMoved() {
   let x = mouseX;
-  let y = mouseY - mappaY();
+  let y = mouseY;
   let sopra = pulsanteIn(mouseX, mouseY) != -1;
-  if (!sopra && !sopraNav(mouseY)) {
+  if (!sopra) {
     sopra = nazioneIn(x, y) != null || cellaIn(x, y) != null || sopraChiudi(x, y);
   }
   if (sopra) {
@@ -22,12 +22,9 @@ function clic() {
     usaPulsante(pulsanti[p].meta);
     return;
   }
-  if (sopraNav(mouseY)) {
-    return;
-  }
 
   let x = mouseX;
-  let y = mouseY - mappaY();
+  let y = mouseY;
   if (dentroIstruzioni(x, y)) {
     clicIstruzioni(x, y);
     return;
@@ -42,15 +39,36 @@ function clic() {
     return;
   }
 
+  // Shift + clic: seconda regione o nazione da confrontare
   let regione = regioneIn(x, y);
+  if (regione && keyIsDown(SHIFT) && regioneScelta) {
+    scegliConfronto(regione, regioneScelta);
+    return;
+  }
   if (regione) {
+    confronto = null;
     scegliRegione(regione);
     return;
   }
 
-  // il mare non cambia niente: all'Europa si torna dal percorso o con Esc
+  // fuori dalla nazione ingrandita o sul mare: un passo indietro
   let c = nazioneIn(x, y);
-  if (c && c != nazioneScelta) {
+  if (c == null || (zoomNazione && c != zoomNazione)) {
+    if (dentroRiquadro(x, y)) {
+      passoIndietro();
+    }
+    return;
+  }
+
+  if (zoomNazione) {
+    return;
+  }
+  if (keyIsDown(SHIFT) && nazioneScelta) {
+    scegliConfronto(c, nazioneScelta);
+    return;
+  }
+  if (c != nazioneScelta) {
+    confronto = null;
     nazioneScelta = c;
     regioneScelta = null;
     aggiornaPannello();
@@ -58,16 +76,18 @@ function clic() {
   }
 }
 
-// pulsante: torna all'Europa, sceglie una categoria o scorre a una sezione
+// pulsante: torna indietro, chiude o sceglie una categoria
 function usaPulsante(meta) {
   if (meta == 'europa') {
     tornaEuropa();
   } else if (meta == 'nazione') {
     tornaNazione();
+  } else if (meta == 'chiudiConfronto') {
+    chiudiConfronto();
+  } else if (meta == 'chiudiCategoria') {
+    cambiaCategoria(categoriaScelta);
   } else if (State.mot(meta)) {
     cambiaCategoria(meta);
-  } else {
-    vaiA(meta);
   }
 }
 

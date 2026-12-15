@@ -98,7 +98,7 @@ function disegnaRegioni() {
     stroke(255);
     strokeWeight(0.7);
     disegnaContorni(forma.contorni);
-    if (forma.nome == regioneScelta) {
+    if (forma.nome == regioneScelta || forma.nome == confronto) {
       scelta.push(forma);
     }
   }
@@ -177,51 +177,35 @@ function scegliRegione(nome) {
 
 // dal percorso: torna alla nazione
 function tornaNazione() {
+  confronto = null;
   regioneScelta = null;
   nazioneScelta = zoomNazione;
   aggiornaPannello();
   redraw();
 }
 
-// scheda della regione, come quella della nazione
+// scheda della regione: totale e le 12 categorie, o le sottocategorie della categoria scelta
 function schedaRegione(c, nome) {
-  percorsoRegione(c, nome);
-  etichetta(nome);
+  let y = yTesto;
+  briciole([['Europe', 'europa'], [State.countryName(c), 'nazione'], [nome, '']], y);
+  testa(nome, bandiere[c], null, y);
+  totale(valoreRegione(c, nome), y);
 
   let r = datoRegione(c, nome);
-  let m = null;
+  let voci = [];
   if (categoriaScelta) {
-    m = State.mot(categoriaScelta);
-  }
-
-  yTesto += 8;
-  stile(fontTesto, 42, 600, TESTO);
-  scriviRighe(nfc(valoreRegione(c, nome)), 46, 0);
-
-  if (m) {
-    nota(m.full + ', 2020–2025');
-  } else {
-    nota('protests, 2020–2025');
-  }
-  nota(classificaRegione(c, nome));
-
-  // categoria scelta: le sue 6 sottocategorie nella regione
-  if (m) {
-    sottotitolo('Subcategories');
-    let voci = [];
+    let m = State.mot(categoriaScelta);
     for (let i = 0; i < m.micro.length; i++) {
       let n = r.sub[m.micro[i].id];
-      if (n == undefined) {
-        n = 0;
+      if (n) {
+        voci.push({ nome: m.micro[i].full, valore: n, colore: m.color });
       }
-      voci.push({ nome: m.micro[i].full, valore: n, colore: m.color });
     }
-    voci.sort(dalPiuGrande);
-    elenco(voci, false);
+    voci.sort((a, b) => a.nome.localeCompare(b.nome));
+    righe(voci, y + 230, false);
+    return;
   }
 
-  sottotitolo('By category');
-  let voci = [];
   let ids = ordineAlfabetico();
   for (let i = 0; i < ids.length; i++) {
     let k = State.mot(ids[i]);
@@ -229,57 +213,7 @@ function schedaRegione(c, nome) {
     if (n == undefined) {
       n = 0;
     }
-    voci.push({ nome: k.full, valore: n, colore: k.color, id: k.id });
+    voci.push({ nome: k.full, valore: n, colore: k.color, icona: k.icon, id: k.id });
   }
-  elenco(voci, true);
-}
-
-// Europe / France / Île-de-France: i primi due sono cliccabili
-function percorsoRegione(c, nome) {
-  stile(fontTesto, 14, 400, TESTO);
-  let x = pannello.x + PAD_SINISTRA;
-  let y = yTesto + 10;
-  let pezzi = [['Europe', 'europa'], [State.countryName(c), 'nazione']];
-
-  for (let i = 0; i < pezzi.length; i++) {
-    let w = textWidth(pezzi[i][0]);
-    fill(TESTO);
-    noStroke();
-    text(pezzi[i][0], x, y);
-    stroke(TESTO);
-    line(x, y + 9, x + w, y + 9);
-    noStroke();
-    pulsantePannello(x, y - 10, w, 20, pezzi[i][1]);
-    fill(TESTO_CHIARO);
-    // textWidth non conta gli spazi: la barra ha 8 px per lato
-    text('/', x + w + 8, y);
-    x += w + 16 + textWidth('/');
-  }
-
-  // il nome lungo si accorcia
-  let spazio = pannello.x + PAD_SINISTRA + larghezzaTesto() - x;
-  text(accorcia(nome, spazio), x, y);
-  yTesto += 30;
-}
-
-// posizione tra le regioni della nazione e percentuale della nazione
-function classificaRegione(c, nome) {
-  let mio = datoRegione(c, nome).tot;
-  let posizione = 1;
-  let quante = 0;
-  let tutte = 0;
-  for (let k in datiRegioni[c]) {
-    let n = datiRegioni[c][k].tot;
-    if (n > mio) {
-      posizione++;
-    }
-    tutte += n;
-    quante++;
-  }
-
-  let testo = ordinale(posizione) + ' of ' + quante + ' regions';
-  if (tutte > 0) {
-    testo += ' · ' + round(mio / tutte * 1000) / 10 + '% of ' + State.countryName(c);
-  }
-  return testo;
+  righe(voci, y + 230, true);
 }

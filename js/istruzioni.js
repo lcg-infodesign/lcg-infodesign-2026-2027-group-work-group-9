@@ -8,14 +8,15 @@ const MARGINE_ISTRUZIONI = 28;
 // le parole con * davanti sono in grassetto
 const PARAGRAFI = [
   '*Click *on a country to visualize the *volume *of *protests associated with each macro-category.',
-  '*Select a macro-category to explore its prevalence across European countries.'
+  '*Select a macro-category to explore its prevalence across European countries.',
+  '*Shift *+ *click a second country, or a second region, to compare them.'
 ];
 
 function disegnaIstruzioni() {
   if (!istruzioniAperte) {
     return;
   }
-  istruzioni = { x: 30, y: CORNICE + 30, w: 340, h: 312 };
+  istruzioni = { x: riquadro.x + 30, y: CORNICE + 30, w: 340, h: 400 };
   let x = istruzioni.x;
   let y = istruzioni.y;
 

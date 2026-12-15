@@ -69,14 +69,12 @@ function inquadratura() {
 
 // doppio clic su una nazione: la ingrandisce
 function doubleClicked() {
-  if (!mappaPiena()) {
-    return;
-  }
-  let c = nazioneIn(mouseX, mouseY - mappaY());
+  let c = nazioneIn(mouseX, mouseY);
   if (c) {
     if (c != zoomNazione) {
       regioneScelta = null;
     }
+    confronto = null;
     zoomNazione = c;
     nazioneScelta = c;
     calcolaLayout();
@@ -87,6 +85,7 @@ function doubleClicked() {
 
 // torna a tutta l'Europa
 function tornaEuropa() {
+  confronto = null;
   regioneScelta = null;
   nazioneScelta = null;
   zoomNazione = null;

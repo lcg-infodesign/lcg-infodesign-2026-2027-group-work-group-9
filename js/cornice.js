@@ -22,10 +22,11 @@ function ordineAlfabetico() {
 function celleCornice() {
   let celle = [];
   let ids = ordineAlfabetico();
-  let larga = width / 6;
+  // solo sopra e sotto la mappa, accanto al pannello
+  let larga = (width - pannello.w) / 6;
 
   for (let i = 0; i < 6; i++) {
-    let x = i * larga;
+    let x = pannello.w + i * larga;
     celle.push({ id: ids[i], lato: 'top', x: x, y: 0, w: larga, h: CORNICE });
     celle.push({ id: ids[i + 6], lato: 'bottom', x: x, y: height - CORNICE, w: larga, h: CORNICE });
   }
@@ -35,8 +36,8 @@ function celleCornice() {
 function disegnaCornice() {
   noStroke();
   fill(GRIGIO);
-  rect(0, 0, width, CORNICE);
-  rect(0, height - CORNICE, width, CORNICE);
+  rect(pannello.w, 0, width, CORNICE);
+  rect(pannello.w, height - CORNICE, width, CORNICE);
 
   let celle = celleCornice();
   for (let i = 0; i < celle.length; i++) {
@@ -45,8 +46,8 @@ function disegnaCornice() {
 
   stroke(LINEA);
   strokeWeight(1);
-  line(0, CORNICE, width, CORNICE);
-  line(0, height - CORNICE, width, height - CORNICE);
+  line(pannello.w, CORNICE, width, CORNICE);
+  line(pannello.w, height - CORNICE, width, height - CORNICE);
 }
 
 // cella: icona, nome, numero e la barra del colore
@@ -61,7 +62,7 @@ function disegnaCella(cella) {
 
   stroke(LINEA);
   strokeWeight(1);
-  if (cella.x > 0) {
+  if (cella.x > pannello.w) {
     line(cella.x, cella.y, cella.x, cella.y + cella.h);
   }
 
@@ -76,7 +77,9 @@ function disegnaCella(cella) {
   }
 
   let n = totaleCategoria(cella.id);
-  if (nazioneScelta) {
+  if (regioneScelta) {
+    n = numero(datoRegione(zoomNazione, regioneScelta).mac, cella.id);
+  } else if (nazioneScelta) {
     n = protesteDi(nazioneScelta, cella.id);
   }
 
