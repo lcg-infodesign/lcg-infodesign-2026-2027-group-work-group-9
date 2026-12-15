@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Europe in Protest</title>
+<link rel="stylesheet" href="css/style.css" />
+
+<script src="lib/p5.min.js"></script>
+<script src="lib/p5.geo.min.js"></script>
+</head>
+<body>
+
+<!-- la home in HTML e CSS; la mappa (p5) è l'ultima sezione -->
+<main class="sito">
+
+  <nav class="barra_sito">
+    <a class="marchio" href="#top">Europe in Protest</a>
+    <a class="voce" href="#about">About</a>
+    <a class="voce" href="#method">Method</a>
+    <a class="voce" href="#team">Team</a>
+    <a class="voce vai" href="#explore">Explore</a>
+  </nav>
+
+  <section id="top">
+    <div class="apertura">
+      <h1 class="titolo"><span>Europe in</span><span>Protest</span></h1>
+      <p class="benvenuto">Between January 2020 and November 2025, people took to the streets <span data-statistica="proteste"></span> times in <span data-statistica="nazioni"></span> European countries. This is a map of why.</p>
+      <img class="ritaglio" src="img/sito/apertura.webp" alt="" style="--x: 1950; --y: -261; --larghezza: 2138; --giro: -13.44; --specchio: -1">
+      <a class="verso_mappa" href="#explore"><span>Start exploring</span><svg class="freccia" viewBox="0 0 21 21"><path d="M4 10.5h13M12 5.5l5 5-5 5"/></svg></a>
+    </div>
+
+    <div class="introduzione" id="about">
+      <h2 class="titolo_sezione">about</h2>
+      <div class="testo_introduzione">
+        <h3>The project</h3>
+        <div class="colonna">
+          <p>Some march for higher wages or against rising energy prices, others for climate action, women’s rights, peace or the right to a home. Most of these protests never make the headlines, yet together they tell a story of what Europeans care about and what they are no longer willing to accept.</p>
+          <p>Through an interactive visual narrative, this project explores the motivations behind protests in Europe. It starts from <span data-statistica="proteste"></span> demonstrations recorded in <span data-statistica="nazioni"></span> countries between January 2020 and November 2025.</p>
+        </div>
+        <div class="colonna">
+          <p>Years marked by the pandemic, wars, political turmoil, the cost-of-living crisis and the climate emergency all left a trace in the streets. Each protest is sorted by the cause that brought people together, grouped into <span data-statistica="categorie"></span> broad themes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="blocco">
+    <h2 class="titolo_sezione">method</h2>
+    <div class="passi">
+      <article>
+        <h3>Data</h3>
+        <div class="testo">
+          <p>Every event on the map comes from ACLED (Armed Conflict Location &amp; Event Data), which records protests reported in the news and by local partners.</p>
+          <p>We use <span data-statistica="proteste"></span> protests held in <span data-statistica="nazioni"></span> European countries between January 2020 and 5 November 2025. The remaining events are left out because they have no category, took place in territories outside these countries, or were recorded twice.</p>
+        </div>
+        <img class="ritaglio" src="img/sito/dati.webp" alt="" style="--x: 416; --y: -297; --larghezza: 1340">
+      </article>
+      <article>
+        <h3>Categories</h3>
+        <div class="testo">
+          <p>Each protest is sorted by what people took to the streets for. We merged the 18 thematic categories of our codebook into <span data-statistica="categorie"></span> macro categories, each split into 6 subcategories (<span data-statistica="sottocategorie"></span> in all).</p>
+          <p>Protests whose cause could not be determined are not counted. Each category has its own colour and icon, used in the frame around the map and in the side panel.</p>
+        </div>
+        <img class="ritaglio" src="img/sito/categorie.webp" alt="" style="--x: -638; --y: -352; --larghezza: 1566">
+      </article>
+      <article>
+        <h3>Places</h3>
+        <div class="testo">
+          <p>Country borders come from Natural Earth, and regional borders from geoBoundaries. Each protest is placed in the first-level region given by ACLED and matched to a boundary by name.</p>
+          <p>Where the two did not line up, we grouped regions into larger units (Ireland’s counties into its four provinces). Regions with no matching boundary, such as Ceuta and Melilla, are not drawn but still count in the country total.</p>
+        </div>
+        <img class="ritaglio" src="img/sito/luoghi.webp" alt="" style="--x: 539; --y: -158; --larghezza: 1045">
+      </article>
+      <article>
+        <h3>Limits</h3>
+        <div class="testo">
+          <p>ACLED counts events, not people: a protest of ten weighs as much as one of a hundred thousand. Coverage depends on how widely protests are reported, so some countries and regions may be undercounted.</p>
+          <p>Sorting a protest into a category is an interpretation, and many protests are about more than one thing. The map shows where people protested and about what. It does not show how many took part or what the protests achieved.</p>
+        </div>
+        <img class="ritaglio" src="img/sito/limiti.webp" alt="" style="--x: -254; --y: -168; --larghezza: 1134">
+      </article>
+      <article>
+        <h3>Resources</h3>
+        <div class="testo">
+          <p>The map is drawn with p5.js and p5.geo. Icons come from Google’s Material Symbols, flags from country-flag-icons.</p>
+          <p>Protest data: ACLED, acleddata.com, cleaned for this project and counted in the browser. Borders and cities: Natural Earth and geoBoundaries. Country facts: UN World Population Prospects 2024 (via Our World in Data) and the CIA World Factbook.</p>
+        </div>
+        <img class="ritaglio" src="img/sito/risorse.webp" alt="" style="--x: 360; --y: -293; --larghezza: 1341">
+      </article>
+    </div>
+    <p class="vai_mappa"><a class="verso_mappa" href="#explore"><span>Explore the map</span><svg class="freccia" viewBox="0 0 21 21"><path d="M4 10.5h13M12 5.5l5 5-5 5"/></svg></a></p>
+  </section>
+
+  <section id="team" class="blocco">
+    <h2 class="titolo_sezione">team</h2>
+    <p class="introduzione_gruppo">Hi! We are second-year students of Communication Design from section C2 of the Computer Graphics Laboratory course at Politecnico di Milano.</p>
+    <!-- in ordine alfabetico per cognome -->
+    <ul class="membri">
+      <li><span class="foto"></span><b>Leonardo Bortolotti</b></li>
+      <li><span class="foto"></span><b>Leonardo Paolo Campan</b></li>
+      <li><span class="foto"></span><b>Mara Garofano</b></li>
+      <li><span class="foto"></span><b>Nicola Preda</b></li>
+      <li><span class="foto"></span><b>Simone Riboldi</b></li>
+      <li><span class="foto"></span><b>Giulia Stucchi</b></li>
+    </ul>
+    <p class="vai_mappa"><a class="verso_mappa" href="#explore"><span>Explore the map</span><svg class="freccia" viewBox="0 0 21 21"><path d="M4 10.5h13M12 5.5l5 5-5 5"/></svg></a></p>
+  </section>
+</main>
+
+<!-- la mappa: una schermata intera, p5 ci mette il canvas -->
+<section id="explore">
+  <div id="istruzioni">
+    <button id="chiudi_istruzioni">✕</button>
+    <h2>How to<br>read the map</h2>
+    <p><b>Click</b> on a country to visualize the <b>volume of protests</b> associated with each macro-category.</p>
+    <p><b>Select</b> a macro-category to explore its prevalence across European countries.</p>
+    <p><b>Shift + click</b> a second country, or a second region, to compare them.</p>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/europe-geo.js"></script>
+<script>useEnglishCategories();</script>
+<script src="js/state.js"></script>
+<script src="js/schede.js"></script>
+<script src="js/citta.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/nazioni.js"></script>
+<script src="js/cornice.js"></script>
+<script src="js/fasce.js"></script>
+<script src="js/confronto.js"></script>
+<script src="js/suggerimento.js"></script>
+<script src="js/sito.js"></script>
+<script src="js/dettaglio.js"></script>
+<script src="js/regioni.js"></script>
+<script src="js/sketch.js"></script>
+<script src="js/interazione.js"></script>
+<script src="js/indirizzo.js"></script>
+</body>
+</html>

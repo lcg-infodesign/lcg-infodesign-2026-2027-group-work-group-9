@@ -1,0 +1,248 @@
+/* sito a pagina unica: home in HTML, mappa in p5 nell'ultima sezione */
+
+@font-face { font-family: 'Inter'; font-weight: 100 900; src: url('../fonts/Inter.ttf'); }
+@font-face { font-family: 'Rubik Dirt'; src: url('../fonts/RubikDirt-Regular.ttf'); }
+@font-face { font-family: 'ABC Maxi Sharp Mono'; src: url('../fonts/ABCMaxiSharpMono-Regular-Trial.woff2'); }
+
+/* griglia: 14 colonne con 21 px in mezzo, righe alte quanto una colonna */
+:root {
+  --inchiostro: #1c1c1e;
+  --spazio: 21px;
+  --colonne: repeat(14, minmax(0, 1fr));
+  --colonna: calc((100vw - 13 * var(--spazio)) / 14);
+  --riga: calc(var(--colonna) + var(--spazio));
+  --barra: calc(var(--colonna) / 2);
+}
+
+/* 1rem = 16 px a 1440: il testo cresce e cala con la finestra */
+html { scroll-behavior: smooth; font-size: clamp(12px, 100vw / 90, 24px); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #ffffff; color: var(--inchiostro); font-family: 'Inter', sans-serif; }
+canvas { display: block; }
+
+/* i ritagli che escono di lato si tagliano al bordo */
+.sito { overflow-x: clip; }
+
+/* barra nera: segue la home e la mappa la spinge fuori */
+.barra_sito {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--barra);
+  background: #000000;
+  display: grid;
+  grid-template-columns: var(--colonne);
+  column-gap: var(--spazio);
+  align-items: center;
+}
+.barra_sito a {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.8125rem;
+  line-height: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.barra_sito .marchio { grid-column: 2 / span 4; font-family: 'ABC Maxi Sharp Mono', monospace; }
+.barra_sito .voce {
+  height: max(21px, calc(var(--barra) / 1.618));
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.barra_sito .voce:nth-of-type(2) { grid-column: 10; }
+.barra_sito .voce:nth-of-type(3) { grid-column: 11; }
+.barra_sito .voce:nth-of-type(4) { grid-column: 12; }
+.barra_sito .voce:nth-of-type(5) { grid-column: 13; }
+.barra_sito .voce:hover { text-decoration: underline; text-underline-offset: 4px; }
+.barra_sito .vai { color: #000000; background: #ffffff; font-weight: 500; }
+.barra_sito .vai:hover { text-decoration: none; background: #e5e5ea; }
+
+/* la barra sta sopra la prima schermata, senza spostarla */
+#top { margin-top: calc(-1 * var(--barra)); }
+
+/* testi: Inter Light 21 su 34 */
+.sito p { margin: 0; font-size: 1.3125rem; line-height: 2.125rem; font-weight: 300; }
+
+/* prima schermata: 8 righe, tutto sulla colonna 3 */
+.apertura {
+  position: relative;
+  min-height: calc(8 * var(--riga));
+  padding: calc(143 * 100vw / 1440) 0 var(--spazio) calc(2 * var(--riga));
+}
+.titolo {
+  margin: 0;
+  font-family: 'Rubik Dirt', sans-serif;
+  font-weight: 400;
+  font-size: min(144px, calc((11 * var(--colonna) + 10 * var(--spazio)) / 5.44));
+  line-height: 1;
+  text-transform: uppercase;
+}
+/* toglie lo spazio a sinistra di E e P: toccano la colonna */
+.titolo span { display: block; }
+.titolo span:first-child { margin-left: -0.051em; }
+.titolo span:last-child { margin-left: -0.044em; }
+.benvenuto { max-width: calc(4 * var(--colonna) + 3 * var(--spazio)); margin-top: calc(91 * 100vw / 1440) !important; }
+
+/* titoli delle sezioni */
+.titolo_sezione {
+  grid-column: 3 / 14;
+  height: var(--colonna);
+  margin: 0 0 var(--spazio);
+  font-family: 'Rubik Dirt', sans-serif;
+  font-size: 5.5625rem;
+  line-height: 1;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+/* sottotitoli: bianco su etichetta nera che sporge di 5 px */
+.sito h3 {
+  width: fit-content;
+  margin: 0 0 0 -5px;
+  padding: 2px 5px;
+  font-family: 'ABC Maxi Sharp Mono', monospace;
+  font-size: 1.3125rem;
+  line-height: 2.125rem;
+  font-weight: 400;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #000000;
+}
+
+/* about: due colonne di testo, 3–6 e 9–12 */
+.introduzione {
+  min-height: calc(8 * var(--riga));
+  padding: var(--riga) 0 13px;
+  display: grid;
+  grid-template-columns: var(--colonne);
+  column-gap: var(--spazio);
+  align-content: start;
+}
+.testo_introduzione {
+  grid-column: 3 / span 10;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: var(--colonna) auto;
+  gap: var(--spazio);
+}
+.testo_introduzione h3 { grid-column: 1 / -1; align-self: end; }
+.testo_introduzione .colonna { grid-row: 2; }
+.testo_introduzione .colonna:first-of-type { grid-column: 1 / span 4; }
+.testo_introduzione .colonna:last-of-type { grid-column: 7 / span 4; align-self: end; }
+.testo_introduzione p + p { margin-top: 21px; }
+
+/* method e team */
+.blocco {
+  padding: var(--riga) 0 var(--spazio);
+  display: grid;
+  grid-template-columns: var(--colonne);
+  column-gap: var(--spazio);
+}
+.passi { grid-column: 1 / -1; display: flex; flex-direction: column; gap: calc(var(--riga) + var(--spazio)); }
+
+/* blocchi alterni: i dispari sulle colonne 3–6, i pari sulle 9–12 */
+.passi article {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--colonne);
+  grid-auto-rows: var(--colonna);
+  gap: var(--spazio);
+}
+.passi h3 { grid-column: 3 / span 4; grid-row: 1; align-self: end; }
+.passi .testo { grid-column: 3 / span 4; grid-row: 2 / span 4; }
+.passi article:nth-child(even) h3, .passi article:nth-child(even) .testo { grid-column: 9 / span 4; }
+.passi p + p { margin-top: 34px; }
+
+/* ritagli: posizione e larghezza del Figma a 1440, in proporzione alla finestra */
+.ritaglio {
+  position: absolute;
+  left: calc(var(--x) * 100vw / 1440);
+  top: calc(var(--y) * 100vw / 1440);
+  width: calc(var(--larghezza) * 100vw / 1440);
+  max-width: none;
+  transform-origin: 0 0;
+  transform: rotate(calc(var(--giro, 0) * 1deg)) scaleX(var(--specchio, 1));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* team: testo a sinistra, sei persone a destra, tre per riga */
+#team { padding-bottom: calc(var(--riga) + var(--spazio)); }
+.introduzione_gruppo { grid-column: 3 / span 4; grid-row: 2; margin-top: var(--riga) !important; }
+.membri {
+  grid-column: 8 / 14;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spazio);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.membri li { display: flex; flex-direction: column; }
+.membri .foto { height: calc(2 * var(--colonna) + var(--spazio)); background: #e5e5ea; }
+.membri b { height: var(--colonna); margin-top: var(--spazio); font-size: 0.8125rem; line-height: 1.3125rem; font-weight: 400; }
+
+/* bottoni verso la mappa: neri, alti 55, larghi due colonne, freccia a destra */
+.verso_mappa {
+  width: calc(2 * var(--colonna) + var(--spazio));
+  min-width: max-content;
+  height: 55px;
+  padding: 0 17px 0 27px;
+  border-radius: 27.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 13px;
+  background: var(--inchiostro);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.verso_mappa:hover { background: #3a3a3c; }
+.freccia { width: 21px; height: 21px; fill: none; stroke: #ffffff; stroke-width: 1.3; }
+.apertura .verso_mappa { margin-top: 55px; }
+.vai_mappa { grid-column: 3 / span 2; height: var(--colonna); display: flex; align-items: center; }
+#method .vai_mappa { margin-top: var(--spazio) !important; }
+#team .vai_mappa { grid-row: 2; align-self: end; }
+
+/* la mappa, alta quanto lo schermo */
+#explore { position: relative; height: 100vh; overflow: hidden; }
+
+/* riquadro "How to read the map": sopra la mappa, accanto al pannello */
+#istruzioni {
+  position: absolute;
+  left: calc(max(260px, 100vw * 292 / 1440) + 30px);
+  top: 80px;
+  width: 340px;
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid var(--inchiostro);
+  border-radius: 28px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+}
+#istruzioni h2 { margin: 0 0 20px; font-family: 'Rubik Dirt', sans-serif; font-size: 40px; line-height: 38px; font-weight: 400; }
+#istruzioni p { margin: 0 0 16px; font-size: 17px; line-height: 25px; font-weight: 300; }
+#istruzioni p:last-child { margin-bottom: 0; }
+#istruzioni b { font-weight: 700; }
+#chiudi_istruzioni {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--inchiostro);
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+}
+#chiudi_istruzioni:hover { background: #e5e5ea; }
